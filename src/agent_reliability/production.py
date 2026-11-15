@@ -21,7 +21,7 @@ class ProductionInput(StrictModel):
     record_id: str = Field(min_length=1)
     input: Any
     # Only present in the synthetic reference pack or after human labeling.
-    expected_label: str | None = None
+    expected_label: str | None = Field(default=None, min_length=1)
 
 
 class ReviewCandidate(StrictModel):

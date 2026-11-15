@@ -541,3 +541,15 @@ def test_cli_shadow_replay_writes_report_and_paired_traces(tmp_path):
     assert report["prediction_disagreements"] == 1
     assert report["candidate_evaluation"]["accuracy"] == 0
     assert (tmp_path / "out/baseline-traces.jsonl").exists()
+
+
+def test_cli_shadow_replay_rejects_empty_expected_label_during_input_load(tmp_path):
+    inputs = tmp_path / "incoming.jsonl"
+    inputs.write_text(json.dumps({"schema_version": 1, "record_id": "x", "input": {
+        "baseline_label": "pass", "candidate_label": "fail"}, "expected_label": ""}) + "\n")
+    result = invoke_cli("shadow-replay", "--gold", str(GOLD), "--inputs", str(inputs),
+                        "--output", str(tmp_path / "out"))
+    assert result.returncode == 2
+    assert f"{inputs}:1: invalid ProductionInput" in result.stderr
+    assert "expected_label" in result.stderr
+    assert not (tmp_path / "out/shadow-report.json").exists()
